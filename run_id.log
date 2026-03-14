@@ -1,0 +1,123 @@
+Terraform v1.6.2
+on linux_amd64
+
+Initializing the backend...
+
+Initializing provider plugins...
+- Finding hashicorp/aws versions matching "~> 5.0"...
+- Installing hashicorp/aws v5.31.0...
+- Installed hashicorp/aws v5.31.0 (signed by HashiCorp)
+
+Terraform has been successfully initialized!
+
+------------------------------------------------------------
+
+Terraform Enterprise Run ID: run-8F6r3PpR8N7c1vL2
+Workspace: production-s3-buckets
+Organization: acme-corp
+
+------------------------------------------------------------
+
+Terraform will perform the following actions:
+
+  # aws_s3_bucket.logs_bucket will be created
+  + resource "aws_s3_bucket" "logs_bucket" {
+      + arn                         = (known after apply)
+      + bucket                      = "acme-prod-app-logs"
+      + bucket_domain_name          = (known after apply)
+      + force_destroy               = false
+      + id                          = (known after apply)
+      + object_lock_enabled         = false
+      + region                      = "us-east-1"
+      + tags                        = {
+          + "Environment" = "production"
+          + "Owner"       = "platform-team"
+        }
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+------------------------------------------------------------
+
+Running apply...
+
+aws_s3_bucket.logs_bucket: Creating...
+
+Error: creating S3 Bucket (acme-prod-app-logs): AccessDenied: Access Denied
+        status code: 403, request id: 8H7D3R2QX45Z9E, host id: Jl4e8pXk9dVY6p3c9y6F9sS9QyZlQeR7M8K1H3lS9vT0=
+
+  with aws_s3_bucket.logs_bucket,
+  on main.tf line 12, in resource "aws_s3_bucket" "logs_bucket":
+  12: resource "aws_s3_bucket" "logs_bucket" {
+
+User: arn:aws:sts::123456789012:assumed-role/TFE-Worker-Role/i-08b91234cdef56789
+is not authorized to perform: s3:CreateBucket on resource: arn:aws:s3:::acme-prod-app-logs
+because no identity-based policy allows the s3:CreateBucket action
+
+------------------------------------------------------------
+
+Terraform used the selected providers to generate the following execution plan.
+Resource actions are indicated with the following symbols:
+
+  + create
+
+Error: Process completed with exit code 1
+
+------------------------------------------------------------
+
+Terraform Enterprise Details
+
+Run Phase: apply
+Run Status: errored
+Workspace: production-s3-buckets
+Triggered By: user: platform.engineer@acme.com
+Terraform Version: 1.6.2
+Execution Mode: remote
+Worker ID: worker-5f9c7c8d6c-abcde
+
+------------------------------------------------------------
+
+Additional Diagnostic Information
+
+AWS Caller Identity:
+
+{
+  "UserId": "AROA123EXAMPLE:terraform-enterprise-worker",
+  "Account": "123456789012",
+  "Arn": "arn:aws:sts::123456789012:assumed-role/TFE-Worker-Role/i-08b91234cdef56789"
+}
+
+Environment Variables:
+
+AWS_REGION=us-east-1
+TF_WORKSPACE=production-s3-buckets
+TFE_RUN_ID=run-8F6r3PpR8N7c1vL2
+
+------------------------------------------------------------
+
+Summary
+
+❌ Apply failed
+
+The Terraform apply step failed due to insufficient permissions when attempting to create the S3 bucket.
+
+Suggested Fix:
+
+Update the IAM policy attached to the Terraform Enterprise worker role:
+
+Action Required:
+Allow s3:CreateBucket for the worker role.
+
+Example IAM policy:
+
+{
+  "Effect": "Allow",
+  "Action": [
+    "s3:CreateBucket",
+    "s3:PutBucketTagging",
+    "s3:PutBucketAcl"
+  ],
+  "Resource": "arn:aws:s3:::acme-prod-app-logs"
+}
+
+------------------------------------------------------------
